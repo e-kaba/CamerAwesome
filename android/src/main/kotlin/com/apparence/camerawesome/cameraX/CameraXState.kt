@@ -172,9 +172,6 @@ data class CameraXState(
                 }
 
                 isFirst = false
-                useCaseGroupBuilder.setViewPort(
-                    ViewPort.Builder(rational, Surface.ROTATION_0).build()
-                )
                 singleCameraConfigs.add(
                     ConcurrentCamera.SingleCameraConfig(
                         cameraSelector,
@@ -257,9 +254,6 @@ data class CameraXState(
             } else {
                 imageAnalysis = null
             }
-            // TODO Orientation might be wrong, to be verified
-            useCaseGroupBuilder.setViewPort(ViewPort.Builder(rational, Surface.ROTATION_0).build())
-                .build()
 
             concurrentCamera = null
             previewCamera = cameraProvider.bindToLifecycle(
