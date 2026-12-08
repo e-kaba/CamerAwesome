@@ -22,9 +22,10 @@ class AnalysisImageConverter : AnalysisImageUtils {
         )
         val success = yuv.compressToJpeg(
             Rect(
-                nv21Image.cropRect?.left?.toInt() ?: 0, nv21Image.cropRect?.top?.toInt() ?: 0,
-                nv21Image.cropRect?.width?.toInt() ?: nv21Image.width.toInt(),
-                nv21Image.cropRect?.height?.toInt() ?: nv21Image.height.toInt(),
+                nv21Image.cropRect?.left?.toInt() ?: 0,
+                nv21Image.cropRect?.top?.toInt() ?: 0,
+                nv21Image.cropRect?.let { (it.left + it.width).toInt() } ?: nv21Image.width.toInt(),
+                nv21Image.cropRect?.let { (it.top + it.height).toInt() } ?: nv21Image.height.toInt(),
             ),
             jpegQuality.toInt(), out
         )
