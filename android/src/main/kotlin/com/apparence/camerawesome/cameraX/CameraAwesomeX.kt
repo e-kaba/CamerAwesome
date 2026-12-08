@@ -305,17 +305,17 @@ class CameraAwesomeX : CameraInterface, FlutterPlugin, ActivityAware {
 
     }
 
-    override fun startAnalysis() {
-        cameraState.apply {
-            enableImageStream = true
-            updateLifecycle(activity!!)
-        }
-    }
+    override fun startAnalysis() = setImageStreamEnabled(true)
 
-    override fun stopAnalysis() {
+    override fun stopAnalysis() = setImageStreamEnabled(false)
+
+    private fun setImageStreamEnabled(enabled: Boolean) {
+        // No camera before the first setupCamera() has finished.
+        if (!::cameraState.isInitialized) return
         cameraState.apply {
-            enableImageStream = false
-            updateLifecycle(activity!!)
+            enableImageStream = enabled
+            // After stop(), updateLifecycle() would turn the camera on again.
+            if (!stopped) updateLifecycle(activity!!)
         }
     }
 
@@ -602,6 +602,7 @@ class CameraAwesomeX : CameraInterface, FlutterPlugin, ActivityAware {
     }
 
     override fun receivedImageFromStream() {
+        if (!::cameraState.isInitialized) return
         cameraState.imageAnalysisBuilder?.lastFrameAnalysisFinished()
     }
 
