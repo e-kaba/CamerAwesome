@@ -433,7 +433,12 @@ data class CameraXState(
         }
     }
 
+    /** Set by [stop]. A new camera gets a new [CameraXState] in setupCamera(). */
+    var stopped = false
+        private set
+
     fun stop() {
+        stopped = true
         cameraProvider.unbindAll()
     }
 

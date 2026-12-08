@@ -89,11 +89,13 @@ class AnalysisController {
       return;
     }
     _analysisEnabled = false;
-    // Cancel first: a subscription left on the shared images stream blocks onListen
-    // for the next camera, and then no analysis frames come until app restart.
-    final subscription = imageSubscription;
+    // Send stopAnalysis now: CameraContext.dispose() calls stop() right after this
+    // and native stopAnalysis must come before native stop.
+    final stopping = CamerawesomePlugin.stopAnalysis();
+    // Cancel even if stopAnalysis fails: a subscription left on the shared images
+    // stream blocks onListen for the next camera, and then no analysis frames come.
+    imageSubscription?.cancel();
     imageSubscription = null;
-    await subscription?.cancel();
-    await CamerawesomePlugin.stopAnalysis();
+    await stopping;
   }
 }
