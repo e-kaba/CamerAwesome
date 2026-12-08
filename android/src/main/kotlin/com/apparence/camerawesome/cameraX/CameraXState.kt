@@ -3,6 +3,7 @@ package com.apparence.camerawesome.cameraX
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.hardware.camera2.CameraCharacteristics
+import android.os.Build
 import android.util.Log
 import android.util.Rational
 import android.util.Size
@@ -172,6 +173,9 @@ data class CameraXState(
                 }
 
                 isFirst = false
+                useCaseGroupBuilder.setViewPort(
+                    ViewPort.Builder(rational, getDisplayRotation(activity)).build()
+                )
                 singleCameraConfigs.add(
                     ConcurrentCamera.SingleCameraConfig(
                         cameraSelector,
@@ -259,9 +263,20 @@ data class CameraXState(
             previewCamera = cameraProvider.bindToLifecycle(
                 activity as LifecycleOwner,
                 cameraSelector,
-                useCaseGroupBuilder.build(),
+                useCaseGroupBuilder
+                    .setViewPort(ViewPort.Builder(rational, getDisplayRotation(activity)).build())
+                    .build(),
             )
             previewCamera!!.cameraControl.enableTorch(flashMode == FlashMode.ALWAYS)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun getDisplayRotation(activity: Activity): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            activity.display?.rotation ?: Surface.ROTATION_0
+        } else {
+            activity.windowManager.defaultDisplay.rotation
         }
     }
 

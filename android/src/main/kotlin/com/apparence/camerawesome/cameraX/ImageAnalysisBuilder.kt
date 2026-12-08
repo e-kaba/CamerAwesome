@@ -7,6 +7,9 @@ import androidx.camera.core.AspectRatio
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.internal.utils.ImageUtil
+import androidx.camera.core.resolutionselector.AspectRatioStrategy
+import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.core.resolutionselector.ResolutionStrategy
 import com.apparence.camerawesome.utils.ResettableCountDownLatch
 import io.flutter.plugin.common.EventChannel
 import kotlinx.coroutines.*
@@ -25,6 +28,7 @@ class ImageAnalysisBuilder private constructor(
     private val executor: Executor,
     var previewStreamSink: EventChannel.EventSink? = null,
     private val maxFramesPerSecond: Double?,
+    private val aspectRatioInt: Int,
 ) {
     private var lastImageEmittedTimeStamp: Long? = null
     private var countDownLatch = ResettableCountDownLatch(1)
@@ -56,6 +60,7 @@ class ImageAnalysisBuilder private constructor(
                 height.toInt(),
                 executor,
                 maxFramesPerSecond = maxFps,
+                aspectRatioInt = aspectRatio,
             )
         }
     }
@@ -64,7 +69,16 @@ class ImageAnalysisBuilder private constructor(
     fun build(): ImageAnalysis {
         val outputImageFormat = if (format == OutputImageFormat.RGBA_8888) ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888 else ImageAnalysis.OUTPUT_IMAGE_FORMAT_YUV_420_888
         countDownLatch.reset()
-        val imageAnalysis = ImageAnalysis.Builder().setTargetResolution(Size(width, height))
+        val aspectRatioStrategy = if (aspectRatioInt == AspectRatio.RATIO_4_3)
+            AspectRatioStrategy.RATIO_4_3_FALLBACK_AUTO_STRATEGY
+        else
+            AspectRatioStrategy.RATIO_16_9_FALLBACK_AUTO_STRATEGY
+        val resolutionSelector = ResolutionSelector.Builder()
+            .setAspectRatioStrategy(aspectRatioStrategy)
+            .setResolutionStrategy(ResolutionStrategy(Size(width, height), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER))
+            .build()
+        val imageAnalysis = ImageAnalysis.Builder()
+            .setResolutionSelector(resolutionSelector)
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .setOutputImageFormat(outputImageFormat).build()
         imageAnalysis.setAnalyzer(Dispatchers.IO.asExecutor()) { imageProxy ->
